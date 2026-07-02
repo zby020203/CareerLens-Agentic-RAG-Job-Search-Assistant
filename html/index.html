@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerLens - 求职 Agent 工作台</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: #ffffff;
+            --ink: #172033;
+            --muted: #657386;
+            --line: #d9e2ee;
+            --teal: #0f766e;
+            --teal-soft: #e6f5f2;
+            --blue: #2563eb;
+            --blue-soft: #eaf1ff;
+            --amber: #a16207;
+            --amber-soft: #fff5db;
+            --danger: #dc2626;
+            --shadow: 0 18px 48px rgba(20, 35, 60, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--bg);
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.5;
+        }
+
+        button, input, textarea {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        .app {
+            height: 100vh;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            min-height: 0;
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow: auto;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 750;
+        }
+
+        .brand-subtitle,
+        .section-label,
+        .muted,
+        .meta {
+            color: var(--muted);
+        }
+
+        .brand-subtitle,
+        .section-label,
+        .meta {
+            font-size: 12px;
+        }
+
+        .primary {
+            width: 100%;
+            min-height: 42px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+            font-weight: 750;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .nav-list,
+        .session-list,
+        .material-list,
+        .quick-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-btn,
+        .session,
+        .material,
+        .quick,
+        .card,
+        .status-card {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            border-radius: 10px;
+        }
+
+        .nav-btn {
+            min-height: 40px;
+            padding: 0 14px;
+            text-align: left;
+            color: var(--muted);
+        }
+
+        .nav-btn.active {
+            color: #075e56;
+            background: var(--teal-soft);
+            border-color: #acd8d0;
+            font-weight: 700;
+        }
+
+        .session {
+            padding: 12px;
+        }
+
+        .session.active {
+            background: #f7fafc;
+        }
+
+        .content {
+            min-width: 0;
+            min-height: 0;
+            height: 100vh;
+            display: grid;
+            grid-template-rows: 78px minmax(0, 1fr);
+            overflow: hidden;
+        }
+
+        .topbar {
+            background: rgba(255, 255, 255, 0.82);
+            border-bottom: 1px solid var(--line);
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar h1 {
+            margin: 3px 0 0;
+            font-size: 24px;
+            line-height: 1.2;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .badge {
+            min-height: 30px;
+            border-radius: 999px;
+            padding: 7px 12px;
+            border: 1px solid #c9d9ff;
+            color: #1d4ed8;
+            background: var(--blue-soft);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .workspace {
+            padding: 18px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 18px;
+            min-height: 0;
+            height: calc(100vh - 78px);
+            overflow: hidden;
+        }
+
+        .panel {
+            min-width: 0;
+            min-height: 0;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .main-panel {
+            height: 100%;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+        }
+
+        .toolbar {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .mode-row,
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mode-chip {
+            min-height: 34px;
+            border-radius: 999px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: white;
+            font-size: 13px;
+        }
+
+        .mode-chip.active {
+            color: #075e56;
+            background: var(--teal-soft);
+            border-color: #acd8d0;
+            font-weight: 700;
+        }
+
+        .quick-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 10px;
+        }
+
+        .quick {
+            min-height: 38px;
+            padding: 8px 10px;
+            color: #39465a;
+            text-align: left;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        .stage {
+            min-height: 0;
+            padding: 16px 18px;
+            overflow: auto;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .avatar.ai {
+            color: #075e56;
+            background: var(--teal-soft);
+        }
+
+        .avatar.user {
+            color: #854d0e;
+            background: var(--amber-soft);
+        }
+
+        .bubble {
+            max-width: min(760px, calc(100% - 52px));
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: white;
+        }
+
+        .message.user .bubble {
+            color: white;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+
+        .composer {
+            border-top: 1px solid var(--line);
+            padding: 12px 14px;
+        }
+
+        .composer-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        textarea,
+        input {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            background: white;
+        }
+
+        textarea {
+            min-height: 54px;
+            resize: none;
+            flex: 1;
+            padding: 12px 14px;
+            font-size: 14px;
+        }
+
+        textarea:focus,
+        input:focus {
+            border-color: var(--teal);
+        }
+
+        .send {
+            min-width: 92px;
+            min-height: 54px;
+            border-radius: 10px;
+            color: white;
+            background: var(--teal);
+            font-weight: 750;
+        }
+
+        .side-panel {
+            height: 100%;
+            padding: 16px;
+            overflow: auto;
+        }
+
+        .side-title {
+            margin: 0 0 10px;
+            font-size: 16px;
+        }
+
+        .material {
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .filetype {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            color: #075e56;
+            background: var(--teal-soft);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .material strong,
+        .session strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .todo {
+            margin: 18px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .todo li {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            background: #fbfcfe;
+        }
+
+        .trace-list {
+            display: grid;
+            gap: 8px;
+            max-height: 250px;
+            overflow: auto;
+        }
+
+        .trace-item {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 9px 10px;
+            background: #fbfcfe;
+            font-size: 12px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .trace-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--teal);
+            font-size: 12px;
+        }
+
+        .memory-grid {
+            display: grid;
+            gap: 8px;
+            max-height: 145px;
+            overflow: auto;
+        }
+
+        .memory-pill {
+            border: 1px solid #c9d9ff;
+            border-radius: 10px;
+            padding: 9px 10px;
+            color: #1e3a8a;
+            background: var(--blue-soft);
+            font-size: 12px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .material-list {
+            max-height: 168px;
+            overflow: auto;
+        }
+
+        .todo {
+            max-height: 132px;
+            overflow: auto;
+        }
+
+        .upload-zone {
+            min-height: 220px;
+            border: 1px dashed #9fb3c8;
+            border-radius: 14px;
+            background: linear-gradient(180deg, white, #f8fbfd);
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 22px;
+        }
+
+        .upload-zone h2,
+        .empty h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .upload-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .secondary {
+            min-height: 40px;
+            border-radius: 10px;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--teal);
+            border: 1px solid #acd8d0;
+            background: var(--teal-soft);
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            margin-top: 16px;
+        }
+
+        .status-card {
+            flex: 1 1 180px;
+            padding: 14px;
+        }
+
+        .status-card strong {
+            display: block;
+            margin-top: 4px;
+        }
+
+        .login-screen {
+            min-height: 100vh;
+            padding: 24px;
+            background: linear-gradient(135deg, #eef7f5, #f4f7fb 48%, #eef3ff);
+            display: grid;
+            place-items: center;
+        }
+
+        .login-card {
+            width: 430px;
+            max-width: calc(100vw - 32px);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 32px;
+        }
+
+        .login-card h1 {
+            margin: 22px 0 8px;
+            font-size: 26px;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+            margin-top: 14px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .field input {
+            min-height: 44px;
+            padding: 0 12px;
+        }
+
+        .login-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .link-btn {
+            color: var(--teal);
+            background: transparent;
+            font-weight: 700;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1040px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                display: none;
+            }
+            .quick-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="brand">
+                <div class="mark">CL</div>
+                <div>
+                    <div class="brand-title">CareerLens</div>
+                    <div class="brand-subtitle">求职资料工作台</div>
+                </div>
+            </div>
+            <h1 id="authTitle">进入工作台</h1>
+            <p class="muted" id="authText">登录后继续管理岗位、简历和面试准备记录。</p>
+            <div class="field">
+                <label for="usernameInput">用户名</label>
+                <input id="usernameInput" value="candidate01" autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="passwordInput">密码</label>
+                <input id="passwordInput" type="password" value="career123" autocomplete="current-password">
+            </div>
+            <div class="login-actions">
+                <button class="primary" id="authButton">登录</button>
+                <button class="link-btn" id="toggleAuth">没有账号，先注册</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="appShell" class="app hidden">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="mark">CL</div>
+                <div>
+                    <div class="brand-title">CareerLens</div>
+                    <div class="brand-subtitle">求职资料工作台</div>
+                </div>
+            </div>
+            <button class="primary" data-action="new-chat">新建分析</button>
+            <section>
+                <div class="section-label">分析模式</div>
+                <div class="nav-list" id="sideModes"></div>
+            </section>
+            <section>
+                <div class="section-label">历史会话</div>
+                <div class="session-list">
+                    <div class="session active"><strong>算法岗 JD 匹配</strong><span class="meta">07-01 20:54</span></div>
+                    <div class="session"><strong>简历项目优化</strong><span class="meta">07-01 20:20</span></div>
+                    <div class="session"><strong>项目面追问</strong><span class="meta">07-01 19:58</span></div>
+                </div>
+            </section>
+        </aside>
+
+        <main class="content">
+            <header class="topbar">
+                <div>
+                    <div class="muted">资料上传 / 岗位匹配 / 简历诊断 / 模拟面试</div>
+                    <h1>求职 Agent 工作台</h1>
+                </div>
+                <div class="badges">
+                    <span class="badge" id="fileBadge">4 份资料</span>
+                    <span class="badge" id="modeBadge">岗位匹配</span>
+                </div>
+            </header>
+
+            <section class="workspace">
+                <section class="panel main-panel">
+                    <div class="toolbar">
+                        <div class="mode-row" id="topModes"></div>
+                        <div class="quick-list" id="quickPrompts"></div>
+                    </div>
+                    <div class="stage" id="stage"></div>
+                    <div class="composer" id="composer">
+                        <div class="composer-row">
+                            <textarea id="inputBox" placeholder="输入你的岗位、简历或面试问题..."></textarea>
+                            <button class="send" id="sendButton">发送</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="panel side-panel">
+                    <h2 class="side-title">Agent 执行轨迹</h2>
+                    <div class="trace-list" id="traceList">
+                        <div class="trace-item"><strong>等待任务</strong>发送问题后展示 Planner、Tool Routing、ReAct、Reflection 和 Memory。</div>
+                    </div>
+                    <h2 class="side-title" style="margin-top: 22px;">结构化记忆</h2>
+                    <div class="memory-grid" id="memoryList">
+                        <div class="memory-pill">登录后读取候选人画像</div>
+                    </div>
+                    <h2 class="side-title" style="margin-top: 22px;">本轮材料</h2>
+                    <div class="material-list" id="materialList"></div>
+                    <h2 class="side-title" style="margin-top: 22px;">下一步</h2>
+                    <ul class="todo">
+                        <li>上传目标公司的真实岗位 JD</li>
+                        <li>补充项目指标、实验结果和个人贡献</li>
+                        <li>针对薄弱能力生成面试追问</li>
+                        <li>将高频回答沉淀为复习卡片</li>
+                    </ul>
+                </aside>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const state = {
+            loggedIn: new URLSearchParams(location.search).get("demo") === "1",
+            authMode: "login",
+            mode: new URLSearchParams(location.search).get("view") || "match",
+            sessionId: "",
+            selectedFile: null,
+            demoUploaded: new URLSearchParams(location.search).get("uploaded") === "1",
+            files: [
+                ["JD", "01_大模型算法岗JD样例.txt", "岗位职责、任职要求和能力关键词"],
+                ["CV", "02_个人简历项目素材.txt", "项目经历、技能标签和简历素材"],
+                ["Q", "03_面试追问题库样例.txt", "技术面和项目面追问"],
+                ["RULE", "04_简历表达优化规则.txt", "简历表达和量化规则"]
+            ],
+            trace: [],
+            memory: []
+        };
+
+        const modes = [
+            ["upload", "资料上传"],
+            ["match", "岗位匹配"],
+            ["resume", "简历诊断"],
+            ["interview", "模拟面试"]
+        ];
+
+        const prompts = {
+            upload: [],
+            match: [
+                "请根据知识库分析大模型算法岗 JD 的核心要求，并按重要性排序。",
+                "请对比我的简历和目标岗位，列出最需要补强的 5 个能力点。"
+            ],
+            resume: [
+                "请检查项目经历是否突出算法问题、检索策略和量化结果。",
+                "请找出我简历中表达空泛、缺少量化结果的地方，并给出优化建议。"
+            ],
+            interview: [
+                "请基于我的项目经历生成 8 个技术面追问，并给出答题思路。",
+                "请模拟 HR 问我为什么转向大模型算法岗，并评价我的回答结构。"
+            ]
+        };
+
+        function escapeHtml(text) {
+            return String(text || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch]));
+        }
+
+        function addTrace(type, content) {
+            state.trace.unshift({ type, content });
+            state.trace = state.trace.slice(0, 12);
+            renderTrace();
+        }
+
+        function renderTrace() {
+            $("traceList").innerHTML = state.trace.length ? state.trace.map(item => `
+                <div class="trace-item"><strong>${escapeHtml(item.type)}</strong>${escapeHtml(item.content)}</div>
+            `).join("") : `<div class="trace-item"><strong>等待任务</strong>发送问题后展示 Planner、Tool Routing、ReAct、Reflection 和 Memory。</div>`;
+        }
+
+        function renderMemory() {
+            $("memoryList").innerHTML = state.memory.length ? state.memory.map(item => `
+                <div class="memory-pill">${escapeHtml(item.content || JSON.stringify(item))}</div>
+            `).join("") : `<div class="memory-pill">暂无结构化记忆，发送问题后自动沉淀画像</div>`;
+        }
+
+        function renderModes(targetId, className) {
+            $(targetId).innerHTML = modes.map(([key, label]) =>
+                `<button class="${className} ${state.mode === key ? "active" : ""}" data-mode="${key}">${label}</button>`
+            ).join("");
+        }
+
+        function renderMaterials() {
+            $("fileBadge").textContent = `${state.files.length} 份资料`;
+            $("materialList").innerHTML = state.files.map(([type, name, desc]) => `
+                <div class="material">
+                    <div class="filetype">${escapeHtml(type)}</div>
+                    <div><strong>${escapeHtml(name)}</strong><span class="meta">${escapeHtml(desc)}</span></div>
+                </div>
+            `).join("");
+        }
+
+        function appendMessage(role, text) {
+            const isUser = role === "user";
+            $("stage").innerHTML += `
+                <div class="message ${isUser ? "user" : ""}">
+                    ${isUser ? "" : `<div class="avatar ai">CL</div>`}
+                    <div class="bubble">${escapeHtml(text)}</div>
+                    ${isUser ? `<div class="avatar user">我</div>` : ""}
+                </div>
+            `;
+            $("stage").scrollTop = $("stage").scrollHeight;
+            return $("stage").querySelector(".message:last-child .bubble");
+        }
+
+        function setLoggedIn(value) {
+            state.loggedIn = value;
+            $("loginScreen").classList.toggle("hidden", value);
+            $("appShell").classList.toggle("hidden", !value);
+            if (value) {
+                render();
+                loadMemory();
+            }
+        }
+
+        async function apiJson(url, options = {}) {
+            const res = await fetch(url, { credentials: "include", ...options });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.detail || data.message || `请求失败 ${res.status}`);
+            return data;
+        }
+
+        async function authSubmit() {
+            const username = $("usernameInput").value.trim();
+            const password = $("passwordInput").value;
+            const path = state.authMode === "login" ? "/auth/login" : "/auth/register";
+            try {
+                await apiJson(`${path}?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: "POST" });
+                if (state.authMode === "register") {
+                    await apiJson(`/auth/login?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`, { method: "POST" });
+                }
+                await createSession();
+                setLoggedIn(true);
+                addTrace("Auth", state.authMode === "login" ? "登录成功" : "注册并登录成功");
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+
+        async function createSession() {
+            const data = await apiJson("/sessions", { method: "POST" });
+            state.sessionId = data.data.session_id;
+            return state.sessionId;
+        }
+
+        async function loadMemory() {
+            try {
+                const data = await apiJson("/agent/memory");
+                state.memory = data.data || [];
+                renderMemory();
+            } catch (error) {
+                state.memory = [];
+                renderMemory();
+            }
+        }
+
+        function renderUpload() {
+            $("composer").classList.add("hidden");
+            $("quickPrompts").innerHTML = "";
+            $("stage").innerHTML = `
+                <section class="upload-zone">
+                    <div>
+                        <div class="mark" style="margin:0 auto 14px;width:54px;height:54px;">↑</div>
+                        <h2>上传求职资料</h2>
+                        <p class="muted">支持岗位 JD、个人简历、项目说明、面试题库，格式支持 txt、md、pdf。</p>
+                        <div class="upload-actions">
+                            <label class="secondary">
+                                <input id="fileInput" type="file" accept=".txt,.md,.pdf" style="display:none">
+                                选择文件
+                            </label>
+                            <button class="primary" style="width:auto;padding:0 18px" id="uploadButton">写入知识库</button>
+                        </div>
+                    </div>
+                </section>
+                <div class="stats-grid">
+                    <div class="status-card"><span class="meta">已选文件</span><strong id="selectedFile">${state.selectedFile ? state.selectedFile.name : (state.demoUploaded ? "01_大模型算法岗JD样例.txt" : "未选择")}</strong></div>
+                    <div class="status-card"><span class="meta">建议材料</span><strong>简历 + JD + 项目说明</strong></div>
+                    <div class="status-card"><span class="meta">处理状态</span><strong id="uploadStatus">${state.demoUploaded ? "【成功】内容已载入数据库" : "等待上传"}</strong></div>
+                </div>
+            `;
+            $("fileInput").addEventListener("change", (event) => {
+                state.selectedFile = event.target.files[0] || null;
+                $("selectedFile").textContent = state.selectedFile ? state.selectedFile.name : "未选择";
+                $("uploadStatus").textContent = state.selectedFile ? "已选择，等待写入" : "等待上传";
+            });
+            $("uploadButton").addEventListener("click", uploadKnowledge);
+        }
+
+        async function uploadKnowledge() {
+            if (!state.selectedFile) {
+                alert("请先选择 txt、md 或 pdf 文件");
+                return;
+            }
+            $("uploadStatus").textContent = "正在解析、切分并写入知识库...";
+            const form = new FormData();
+            form.append("file", state.selectedFile);
+            try {
+                const res = await fetch("/knowledge/upload", { method: "POST", body: form, credentials: "include" });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "上传失败");
+                $("uploadStatus").textContent = data.message || "写入成功";
+                const type = state.selectedFile.name.split(".").pop().toUpperCase().slice(0, 4);
+                if (!state.files.some(item => item[1] === state.selectedFile.name)) {
+                    state.files.unshift([type, state.selectedFile.name, `${data.data.chars} 字符，已加入知识库`]);
+                    renderMaterials();
+                }
+                addTrace("KnowledgeBase", `${state.selectedFile.name} 已写入知识库`);
+            } catch (error) {
+                $("uploadStatus").textContent = error.message;
+            }
+        }
+
+        function renderChat() {
+            $("composer").classList.remove("hidden");
+            $("quickPrompts").innerHTML = prompts[state.mode].map(item => `<button class="quick" data-prompt="${escapeHtml(item)}">${escapeHtml(item)}</button>`).join("");
+            $("inputBox").placeholder = state.mode === "interview" ? "输入面试问题，或让系统基于你的项目进行连续追问..." : "输入岗位 JD、简历片段或分析问题...";
+            if (!$("stage").dataset.chatReady) {
+                $("stage").dataset.chatReady = "1";
+                $("stage").innerHTML = `
+                    <div class="message">
+                        <div class="avatar ai">CL</div>
+                        <div class="bubble">你好，我是 CareerLens。现在我会先用 LLM Planner 生成结构化计划，再动态选择工具，并通过 ReAct 轨迹展示每一步观察结果。</div>
+                    </div>
+                `;
+            }
+        }
+
+        function render() {
+            if (!state.loggedIn) return;
+            const current = modes.find(([key]) => key === state.mode) || modes[1];
+            $("modeBadge").textContent = current[1];
+            renderModes("sideModes", "nav-btn");
+            renderModes("topModes", "mode-chip");
+            renderMaterials();
+            renderTrace();
+            renderMemory();
+            if (state.mode === "upload") renderUpload();
+            else renderChat();
+        }
+
+        function toggleAuth() {
+            state.authMode = state.authMode === "login" ? "register" : "login";
+            $("authTitle").textContent = state.authMode === "login" ? "进入工作台" : "创建工作台账号";
+            $("authText").textContent = state.authMode === "login" ? "登录后继续管理岗位、简历和面试准备记录。" : "注册后即可创建本地求职知识库。";
+            $("authButton").textContent = state.authMode === "login" ? "登录" : "注册";
+            $("toggleAuth").textContent = state.authMode === "login" ? "没有账号，先注册" : "已有账号，返回登录";
+        }
+
+        function parseAgentLine(line) {
+            const match = line.match(/^\[(Planner|Agent计划|ToolRouting|Thought|Action|Observation|Reflection|Memory|状态)\]\s*(.*)$/);
+            if (!match) return;
+            addTrace(match[1], match[2]);
+        }
+
+        async function sendChat() {
+            const text = $("inputBox").value.trim();
+            if (!text) return;
+            if (!state.sessionId) await createSession();
+            appendMessage("user", text);
+            $("inputBox").value = "";
+            const botBubble = appendMessage("bot", "Agent 正在规划任务...\n");
+            state.trace = [];
+            renderTrace();
+            try {
+                const res = await fetch("/chat", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_uuid: state.sessionId, input_text: text })
+                });
+                if (!res.ok || !res.body) throw new Error(`问答失败 ${res.status}`);
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+                let answer = "";
+                let buffer = "";
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    const chunk = decoder.decode(value, { stream: true });
+                    buffer += chunk;
+                    for (const line of chunk.split(/\n/)) parseAgentLine(line.trim());
+                    answer += chunk;
+                    botBubble.textContent = answer;
+                    $("stage").scrollTop = $("stage").scrollHeight;
+                }
+                await loadMemory();
+            } catch (error) {
+                botBubble.textContent += `\n${error.message}`;
+            }
+        }
+
+        document.addEventListener("click", (event) => {
+            const modeBtn = event.target.closest("[data-mode]");
+            if (modeBtn) {
+                state.mode = modeBtn.dataset.mode;
+                if (state.mode !== "upload") $("stage").dataset.chatReady = "";
+                render();
+            }
+            const promptBtn = event.target.closest("[data-prompt]");
+            if (promptBtn) $("inputBox").value = promptBtn.dataset.prompt;
+            if (event.target.id === "authButton") authSubmit();
+            if (event.target.id === "toggleAuth") toggleAuth();
+            if (event.target.dataset.action === "new-chat") {
+                createSession().then(() => {
+                    $("stage").dataset.chatReady = "";
+                    $("stage").innerHTML = "";
+                    state.mode = "match";
+                    render();
+                });
+            }
+        });
+
+        $("sendButton").addEventListener("click", sendChat);
+        $("inputBox").addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendChat();
+            }
+        });
+
+        setLoggedIn(state.loggedIn);
+    </script>
+</body>
+</html>
